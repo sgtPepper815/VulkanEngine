@@ -14,3 +14,10 @@ target_link_libraries(${PROJECT_NAME} PRIVATE glfw)
 
 configure_file(shader/vert.spv vert.spv COPYONLY)
 configure_file(shader/frag.spv frag.spv COPYONLY)
+
+add_custom_command(TARGET vulkan_engine POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/vert.spv"
+        "${CMAKE_CURRENT_SOURCE_DIR}/frag.spv"
+        "$<TARGET_FILE_DIR:vulkan_engine>"
+)
