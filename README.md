@@ -34,7 +34,7 @@ cmake --build out
 - [x] Vulkan initialization
 - [x] Graphics Pipeline
 - [x] Triangle rendering
-- [ ] Swapchain recreation
+- [x] Swapchain recreation
 - [ ] Vertex and Index Buffers
 - [ ] Uniform Buffers
 - [ ] Depth Testing
