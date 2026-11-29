@@ -1,7 +1,7 @@
 #include "pipeline.h"
 #include "vulkan_context.h"
 #include "swapchain.h"
-#include "../shader/shader_loader.h"
+#include <shader_loader.h>
 
 #include <vector>
 

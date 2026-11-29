@@ -1,5 +1,5 @@
 #include "vulkan_context.h"
-#include "../core/application.h"
+#include <application.h>
 
 #include <iostream>
 
