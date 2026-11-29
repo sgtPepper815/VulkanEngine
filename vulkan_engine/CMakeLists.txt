@@ -1,10 +1,20 @@
 
 add_executable(${PROJECT_NAME}
     main.cpp
-    "application/application.h" 
-    "application/application.cpp" 
+    "core/application.h" 
+    "core/application.cpp" 
+    "core/window.h" 
+    "core/window.cpp" 
     "vulkan/vulkan_context.h" 
-    "vulkan/vulkan_context.cpp" "shader/shader_loader.h")
+    "vulkan/swapchain.h" 
+    "vulkan/swapchain.cpp" 
+    "vulkan/pipeline.h" 
+    "vulkan/pipeline.cpp"
+    "vulkan/renderer.h" 
+    "vulkan/renderer.cpp"
+    "vulkan/vulkan_context.cpp" 
+    "shader/shader_loader.h" 
+)
 
 find_package(Vulkan REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE Vulkan::Vulkan)

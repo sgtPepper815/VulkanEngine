@@ -1,11 +1,10 @@
-#include "application.h"
-#include "../vulkan/vulkan_context.h"
+#include "window.h"
 
 #include <iostream>
 
 namespace vulkan_engine
 {
-	Application::Application(const unsigned int width, const unsigned int height, const char* title)
+	Window::Window(uint32_t width, uint32_t height, const char* title)
 	{
 		if (!glfwInit())
 		{
@@ -42,29 +41,28 @@ namespace vulkan_engine
 			glfwTerminate();
 			return;
 		}
-
 	}
 
-	void Application::init()
+	Window::~Window()
 	{
-		vulkan_context = std::make_unique<vulkan::VulkanContext>();
-		vulkan_context->init_vulkan();
-	}
-
-	void Application::run()
-	{
-		while (!glfwWindowShouldClose(m_window))
-		{
-			glfwPollEvents();
-			vulkan_context->render();
-		}
-	}
-
-	void Application::cleanup()
-	{
-		vulkan_context.reset();
 		glfwDestroyWindow(m_window);
 		glfwTerminate();
 	}
+
+	bool Window::should_close() const
+	{
+		return glfwWindowShouldClose(m_window);
+	}
+
+	void Window::poll_events()
+	{
+		glfwPollEvents();
+	}
+
+	GLFWwindow* Window::get_handle()
+	{
+		return m_window;
+	}
+
 }
 

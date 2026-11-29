@@ -1,10 +1,15 @@
 #pragma once
+#include "swapchain.h"
+#include "pipeline.h"
+#include "renderer.h"
+
 #include <vector>
+#include <memory>
+#include <optional>
 
 #include <vulkan/vulkan.h>
 #include <GLFW/glfw3.h>
 
-#include <optional>
 
 #ifdef NDEBUG
 constexpr bool enable_validation_layers = false;
@@ -19,7 +24,7 @@ namespace vulkan_engine
 		class VulkanContext
 		{
 		public:
-			VulkanContext() = default;
+			VulkanContext(GLFWwindow* window);
 			VulkanContext(VulkanContext&) = delete;
 			VulkanContext& operator=(VulkanContext&) = delete;
 
@@ -32,43 +37,30 @@ namespace vulkan_engine
 			void create_surface();
 			void pick_physical_device();
 			void create_logical_device();
-			void create_swapchain();
-			void create_imageview();
-			void create_graphics_pipeline();
-			void create_command_pool();
-			void create_command_buffer();
-			void create_synchronization();
-			void record_command_buffer(uint32_t image_index);
 			void render();
 
+			VkPhysicalDevice get_physical_device() { return m_physical_device; }
+			VkSurfaceKHR get_window_surface() { return m_window_surface; }
+			VkDevice get_logical_device() { return m_logical_device; }
+
+			std::optional<uint32_t> get_graphics_queue_family_index() { return m_graphics_queue_family_index; }
+			VkQueue get_graphics_queue() { return m_graphics_queue;  }
+
 		private:
+			GLFWwindow* glfw_window = nullptr;
+
+			std::unique_ptr<Swapchain> m_swapchain;
+			std::unique_ptr<Pipeline> m_pipeline;
+			std::unique_ptr<Renderer> m_renderer;
+
 			VkInstance m_instance = VK_NULL_HANDLE;
 			VkSurfaceKHR m_window_surface = VK_NULL_HANDLE;
 			VkPhysicalDevice m_physical_device = VK_NULL_HANDLE;
 			VkDevice m_logical_device = VK_NULL_HANDLE;
-			VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
 			std::vector<VkImageView> image_views;
 
 			std::optional<uint32_t> m_graphics_queue_family_index;
 			VkQueue m_graphics_queue{};
-
-			VkExtent2D m_swapchain_extent{};
-			std::vector<VkImage> m_swapchain_images;
-			std::vector<VkImageView> m_swapchain_image_views;
-			VkFormat m_swapchain_format{};
-
-			VkPipelineLayout m_pipeline_layout = VK_NULL_HANDLE;
-			VkPipeline m_graphics_pipeline = VK_NULL_HANDLE;
-
-			VkShaderModule m_vertex_shader_module;
-			VkShaderModule m_frag_shader_module;
-
-			VkCommandPool m_command_pool{};
-			VkCommandBuffer m_command_buffer{};
-
-			VkSemaphore m_image_available_semaphore{};
-			std::vector<VkSemaphore> m_render_finished_semaphores;
-			VkFence m_in_flight_fence{};
 
 			const std::vector<char const*> validation_layers = {
 				"VK_LAYER_KHRONOS_validation"

@@ -6,13 +6,14 @@
 #include <memory>
 
 #include "../vulkan/vulkan_context.h"
+#include "window.h"
 
 namespace vulkan_engine
 {
 	class Application
 	{
 	public:
-		Application(const unsigned int width, const unsigned int height, const char* title);
+		Application(uint32_t width, uint32_t height, const char* title);
 		Application(Application&) = delete;
 		Application& operator=(Application&) = delete;
 		~Application() = default;
@@ -21,10 +22,8 @@ namespace vulkan_engine
 		void run();
 		void cleanup();
 
-		static GLFWwindow* getWindow() { return m_window; }
-
 	private:
-		inline static GLFWwindow* m_window = nullptr;
+		std::unique_ptr<Window> glfw_window;
 		std::unique_ptr<vulkan::VulkanContext> vulkan_context;
 	};
 }
