@@ -13,6 +13,18 @@ namespace vulkan_engine
 
 		Swapchain::~Swapchain()
 		{
+			cleanup();
+		}
+
+		void Swapchain::init()
+		{
+			create_swapchain();
+			create_imageview();
+		}
+
+		void Swapchain::cleanup()
+		{
+
 			const auto device = vulkan_context.get_logical_device();
 
 			if (device == VK_NULL_HANDLE)

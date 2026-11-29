@@ -14,6 +14,18 @@ namespace vulkan_engine
 
 		Renderer::~Renderer()
 		{
+			cleanup();
+		}
+
+		void Renderer::init()
+		{
+			create_command_pool();
+			create_command_buffer();
+			create_synchronization();
+		}
+
+		void Renderer::cleanup()
+		{
 			vkDestroySemaphore(vulkan_context.get_logical_device(), m_image_available_semaphore, nullptr);
 
 			for (auto semaphore : m_render_finished_semaphores)
@@ -24,6 +36,68 @@ namespace vulkan_engine
 			vkDestroyFence(vulkan_context.get_logical_device(), m_in_flight_fence, nullptr);
 
 			vkDestroyCommandPool(vulkan_context.get_logical_device(), m_command_pool, nullptr);
+		}
+
+		void Renderer::recreate_swapchain()
+		{
+			int width = 0, height = 0;
+
+			glfwGetFramebufferSize(vulkan_context.get_window(), &width, &height);
+
+			while (width == 0 || height == 0)
+			{
+				if (glfwWindowShouldClose(vulkan_context.get_window()))
+					return;
+
+				glfwWaitEvents();
+				glfwGetFramebufferSize(vulkan_context.get_window(), &width, &height);
+			}
+
+			vkDeviceWaitIdle(vulkan_context.get_logical_device());
+
+			pipeline.cleanup();
+			destroy_render_finished_semaphores();
+			swapchain.cleanup();
+
+			swapchain.init();
+			pipeline.init();
+			create_render_finished_semaphores();
+
+		}
+
+		void Renderer::create_render_finished_semaphores()
+		{
+			m_render_finished_semaphores.resize(swapchain.get_images().size());
+
+			VkSemaphoreCreateInfo semaphore_create_info{};
+			semaphore_create_info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+			for (auto& semaphore : m_render_finished_semaphores)
+			{
+				VkResult result = vkCreateSemaphore(
+					vulkan_context.get_logical_device(),
+					&semaphore_create_info, 
+					nullptr, 
+					&semaphore
+				);
+
+				if (result != VK_SUCCESS)
+				{
+					throw std::runtime_error("Failed to create semaphore!");
+				}
+			}
+		}
+
+		void Renderer::destroy_render_finished_semaphores()
+		{
+			const auto device = vulkan_context.get_logical_device();
+
+			for (auto semaphore : m_render_finished_semaphores)
+			{
+				vkDestroySemaphore(device, semaphore, nullptr);
+			}
+
+			m_render_finished_semaphores.clear();
 		}
 
 		void Renderer::create_command_pool()
@@ -243,12 +317,16 @@ namespace vulkan_engine
 			);
 
 			if (result == VK_ERROR_OUT_OF_DATE_KHR)
-				return;
+			{
+				recreate_swapchain();
+			}
 
 			if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 			{
 				throw std::runtime_error("Failed to acquire image");
 			}
+
+			const bool suboptimal = result == VK_SUBOPTIMAL_KHR;
 
 			vkResetFences(
 				vulkan_context.get_logical_device(),
@@ -301,11 +379,17 @@ namespace vulkan_engine
 
 			result = vkQueuePresentKHR(vulkan_context.get_graphics_queue(), &present_info);
 
-			if (result != VK_SUCCESS &&
-				result != VK_SUBOPTIMAL_KHR &&
-				result != VK_ERROR_OUT_OF_DATE_KHR)
+			if (result == VK_ERROR_OUT_OF_DATE_KHR ||
+				result == VK_SUBOPTIMAL_KHR ||
+				(result == VK_SUCCESS && suboptimal))
 			{
-				throw std::runtime_error("Failed to present image");
+				recreate_swapchain();
+			}
+			else if (result != VK_SUCCESS)
+			{
+				throw std::runtime_error(
+					"Failed to present swapchain image"
+				);
 			}
 		}
 	}

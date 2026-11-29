@@ -17,6 +17,8 @@ namespace vulkan_engine
 			Pipeline& operator=(Pipeline&) = delete;
 			~Pipeline();
 
+			void init();
+			void cleanup();
 			void create_pipeline();
 
 			VkPipeline get_handle() { return m_graphics_pipeline;  }

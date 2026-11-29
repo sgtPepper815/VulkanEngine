@@ -19,6 +19,9 @@ namespace vulkan_engine
 			Swapchain& operator=(Swapchain&) = delete;
 			~Swapchain();
 
+			void init();
+			void cleanup();
+
 			void create_swapchain();
 			void create_imageview();
 

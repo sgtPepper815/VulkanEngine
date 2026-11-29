@@ -31,16 +31,13 @@ namespace vulkan_engine
 			this->create_logical_device();
 
 			m_swapchain = std::make_unique<Swapchain>(*this);
-			m_swapchain->create_swapchain();
-			m_swapchain->create_imageview();
+			m_swapchain->init();
 
 			m_pipeline = std::make_unique<Pipeline>(*this, *m_swapchain);
-			m_pipeline->create_pipeline();
+			m_pipeline->init();
 
 			m_renderer = std::make_unique<Renderer>(*this, *m_swapchain, *m_pipeline);
-			m_renderer->create_command_pool();
-			m_renderer->create_command_buffer();
-			m_renderer->create_synchronization();
+			m_renderer->init();
 		}
 
 		void VulkanContext::create_instance()

@@ -20,6 +20,13 @@ namespace vulkan_engine
 			Renderer& operator=(Renderer&) = delete;
 			~Renderer();
 
+			void init();
+			void cleanup();
+
+			void recreate_swapchain();
+			void create_render_finished_semaphores();
+			void destroy_render_finished_semaphores();
+
 			void create_command_pool();
 			void create_command_buffer();
 			void create_synchronization();

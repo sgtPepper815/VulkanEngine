@@ -39,6 +39,8 @@ namespace vulkan_engine
 			void create_logical_device();
 			void render();
 
+			GLFWwindow* get_window() { return glfw_window; }
+
 			VkPhysicalDevice get_physical_device() { return m_physical_device; }
 			VkSurfaceKHR get_window_surface() { return m_window_surface; }
 			VkDevice get_logical_device() { return m_logical_device; }

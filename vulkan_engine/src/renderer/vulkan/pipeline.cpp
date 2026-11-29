@@ -14,10 +14,23 @@ namespace vulkan_engine
 		
 		Pipeline::~Pipeline()
 		{
+			cleanup();
+		}
+
+		void Pipeline::init()
+		{
+			create_pipeline();
+		}
+
+		void Pipeline::cleanup()
+		{
 			vkDestroyPipeline(vulkan_context.get_logical_device(), m_graphics_pipeline, nullptr);
 			vkDestroyPipelineLayout(vulkan_context.get_logical_device(), m_pipeline_layout, nullptr);
 
+			m_graphics_pipeline = VK_NULL_HANDLE;
+			m_pipeline_layout = VK_NULL_HANDLE;
 		}
+
 		void Pipeline::create_pipeline()
 		{
 			// shader module for vertex shader
