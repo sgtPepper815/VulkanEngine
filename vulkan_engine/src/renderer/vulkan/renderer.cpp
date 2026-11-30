@@ -2,6 +2,7 @@
 #include "vulkan_context.h"
 #include "swapchain.h"
 #include "pipeline.h"
+#include "buffer.h"
 
 #include <stdexcept>
 
@@ -9,8 +10,11 @@ namespace vulkan_engine
 {
 	namespace vulkan
 	{
-		Renderer::Renderer(VulkanContext& _vulkan_context, Swapchain& _swapchain, Pipeline& _pipeline) 
-			: vulkan_context(_vulkan_context), swapchain(_swapchain), pipeline(_pipeline) {}
+		Renderer::Renderer(VulkanContext& _vulkan_context, Swapchain& _swapchain, Pipeline& _pipeline, Buffer& _vertex_buffer) 
+			: vulkan_context(_vulkan_context), 
+			swapchain(_swapchain), 
+			pipeline(_pipeline), 
+			vertex_buffer(_vertex_buffer) {}
 
 		Renderer::~Renderer()
 		{
@@ -22,6 +26,21 @@ namespace vulkan_engine
 			create_command_pool();
 			create_command_buffer();
 			create_synchronization();
+
+			const float vertices[] = {
+				0.0f, -0.5f,
+				0.5f,  0.5f,
+			-0.5f,  0.5f
+			};
+
+			vertex_buffer.init(
+				sizeof(vertices),
+				VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+				VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+				VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+			);
+
+			vertex_buffer.upload(vertices, sizeof(vertices));
 		}
 
 		void Renderer::cleanup()
@@ -262,11 +281,24 @@ namespace vulkan_engine
 				m_command_buffer,
 				&rendering_info
 			);
-
 			vkCmdBindPipeline(
 				m_command_buffer,
 				VK_PIPELINE_BIND_POINT_GRAPHICS,
 				pipeline.get_handle()
+			);
+
+			VkBuffer buffers[] = {
+				vertex_buffer.get_handle()
+			};
+
+			VkDeviceSize offsets[] = { 0 };
+
+			vkCmdBindVertexBuffers(
+				m_command_buffer,
+				0,
+				1,
+				buffers,
+				offsets
 			);
 
 			vkCmdDraw(m_command_buffer, 3, 1, 0, 0);
@@ -297,6 +329,7 @@ namespace vulkan_engine
 
 		void Renderer::render()
 		{
+
 			vkWaitForFences(
 				vulkan_context.get_logical_device(),
 				1,

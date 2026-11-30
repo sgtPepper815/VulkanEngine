@@ -4,6 +4,8 @@ file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/*.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/*.cpp"
 )
 
 add_executable(vulkan_engine ${ENGINE_SOURCES})

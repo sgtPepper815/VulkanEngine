@@ -151,6 +151,32 @@ namespace vulkan_engine
 			pipeline_create_info.layout = m_pipeline_layout;
 			pipeline_create_info.renderPass = VK_NULL_HANDLE;
 
+			// vertex binding
+			VkVertexInputBindingDescription binding_descrp{};
+			binding_descrp.binding = 0;
+			binding_descrp.stride = sizeof(float) * 2; // vertex (x,y) element of floats
+			binding_descrp.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+			VkVertexInputAttributeDescription attr_descrp{};
+			attr_descrp.binding = 0;
+			attr_descrp.location = 0;
+			attr_descrp.format = VK_FORMAT_R32G32_SFLOAT;
+			attr_descrp.offset = 0;
+
+			VkPipelineVertexInputStateCreateInfo vertex_input_info{};
+			vertex_input_info.sType =
+				VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+
+			vertex_input_info.vertexBindingDescriptionCount = 1;
+			vertex_input_info.pVertexBindingDescriptions =
+				&binding_descrp;
+
+			vertex_input_info.vertexAttributeDescriptionCount = 1;
+			vertex_input_info.pVertexAttributeDescriptions =
+				&attr_descrp;
+
+			pipeline_create_info.pVertexInputState = &vertex_input_info;
+
 			result = vkCreateGraphicsPipelines(
 				vulkan_context.get_logical_device(),
 				VK_NULL_HANDLE,
@@ -172,6 +198,7 @@ namespace vulkan_engine
 			vkDestroyShaderModule(
 				vulkan_context.get_logical_device(), m_frag_shader_module, nullptr
 			);
+
 		}
 	}
 }

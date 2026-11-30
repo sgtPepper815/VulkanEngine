@@ -11,11 +11,12 @@ namespace vulkan_engine
 		class VulkanContext;
 		class Swapchain;
 		class Pipeline;
+		class Buffer;
 
 		class Renderer
 		{
 		public:
-			Renderer(VulkanContext& _vulkan_context, Swapchain& _swapchain, Pipeline& _pipeline);
+			Renderer(VulkanContext& _vulkan_context, Swapchain& _swapchain, Pipeline& _pipeline, Buffer& _vertex_buffer);
 			Renderer(Renderer&) = delete;
 			Renderer& operator=(Renderer&) = delete;
 			~Renderer();
@@ -37,6 +38,8 @@ namespace vulkan_engine
 			VulkanContext& vulkan_context;
 			Swapchain& swapchain;
 			Pipeline& pipeline;
+
+			Buffer& vertex_buffer;
 
 			VkCommandPool m_command_pool;
 			VkCommandBuffer m_command_buffer;

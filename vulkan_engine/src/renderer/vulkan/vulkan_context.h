@@ -2,6 +2,7 @@
 #include "swapchain.h"
 #include "pipeline.h"
 #include "renderer.h"
+#include "buffer.h"
 
 #include <vector>
 #include <memory>
@@ -54,6 +55,7 @@ namespace vulkan_engine
 			std::unique_ptr<Swapchain> m_swapchain;
 			std::unique_ptr<Pipeline> m_pipeline;
 			std::unique_ptr<Renderer> m_renderer;
+			std::unique_ptr<Buffer> m_buffer;
 
 			VkInstance m_instance = VK_NULL_HANDLE;
 			VkSurfaceKHR m_window_surface = VK_NULL_HANDLE;

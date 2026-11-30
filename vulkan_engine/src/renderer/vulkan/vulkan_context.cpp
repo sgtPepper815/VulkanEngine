@@ -14,6 +14,7 @@ namespace vulkan_engine
 			vkDeviceWaitIdle(m_logical_device);
 
 			m_renderer.reset();
+			m_buffer.reset();
 			m_pipeline.reset();
 			m_swapchain.reset();
 
@@ -36,7 +37,9 @@ namespace vulkan_engine
 			m_pipeline = std::make_unique<Pipeline>(*this, *m_swapchain);
 			m_pipeline->init();
 
-			m_renderer = std::make_unique<Renderer>(*this, *m_swapchain, *m_pipeline);
+			m_buffer = std::make_unique<Buffer>(*this);
+
+			m_renderer = std::make_unique<Renderer>(*this, *m_swapchain, *m_pipeline, *m_buffer);
 			m_renderer->init();
 		}
 
